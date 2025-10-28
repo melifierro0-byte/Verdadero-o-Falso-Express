@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Verdadero o Falso Express</title>
+<style>
+  :root{
+    font-family:system-ui,Segoe UI,Roboto;
+    --accent:#0b69ff;
+  }
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    margin:0;
+    background:#021f3f; /* 🔵 Azul oscuro */
+    color:white;
+  }
+  .card{
+    width:min(720px,95%);
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.4);
+    text-align:center;
+  }
+  .timer{
+    height:8px;
+    background:#eee;
+    border-radius:8px;
+    overflow:hidden;
+    margin-bottom:14px;
+  }
+  .timer > i{
+    display:block;
+    height:100%;
+    width:100%;
+    background:var(--accent);
+    transform-origin:left;
+    transition:transform 0.2s linear;
+  }
+  h1{
+    font-size:22px;
+    margin:0 0 14px;
+    color:#021f3f;
+  }
+  .question{
+    font-size:20px;
+    margin:10px 0 18px;
+    color:#333;
+  }
+  .btns{
+    display:flex;
+    gap:12px;
+    justify-content:center;
+  }
+  button{
+    flex:1;
+    padding:14px;
+    border-radius:10px;
+    border:0;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform 0.15s ease;
+  }
+  button:active{transform:scale(0.95)}
+  .true{background:#e6fbf1;color:#006b2f}
+  .false{background:#fff0f0;color:#8b1a1a}
+  .restart{
+    background:#0b69ff;
+    color:white;
+    width:60%;
+    margin-top:15px;
+  }
+  .info{
+    margin-top:14px;
+    color:#021f3f;
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="app">
+    <div class="timer"><i id="bar"></i></div>
+    <h1>Verdadero o Falso Express</h1>
+    <div class="question" id="q">Cargando pregunta...</div>
+
+    <div class="btns" id="answerBtns">
+      <button class="true" id="btnTrue">Verdadero</button>
+      <button class="false" id="btnFalse">Falso</button>
+    </div>
+
+    <div class="info" id="info"></div>
+    <button class="restart" id="btnRestart" style="display:none;">🔄 Reiniciar Quiz</button>
+  </div>
+
+<script>
+const QUESTIONS = [
+  {text:"Se puede estacionar frente a la entrada de una cochera si no bloquea el paso.", answer:false, explain:"Está prohibido estacionar frente a una cochera."},
+  {text:"El casco es obligatorio para motociclistas en vías urbanas.", answer:true, explain:"El casco es obligatorio y protege la vida del conductor."},
+  {text:"Se puede adelantar por la derecha en cualquier momento.", answer:false, explain:"Solo en casos específicos; normalmente se debe adelantar por la izquierda."},
+  {text:"Los peatones tienen prioridad cuando cruzan en un paso de cebra.", answer:true, explain:"El conductor debe detenerse para permitir el paso del peatón."},
+  {text:"Está permitido usar el celular mientras se conduce si se usa altavoz o manos libres.", answer:true, explain:"Solo se permite con dispositivos manos libres; de otra forma, está prohibido."}
+];
+
+let idx=0;
+let time=12000; // 12 segundos
+let timerId=null;
+let correctCount=0;
+
+const qEl=document.getElementById('q'),
+      bar=document.getElementById('bar'),
+      info=document.getElementById('info'),
+      btnTrue=document.getElementById('btnTrue'),
+      btnFalse=document.getElementById('btnFalse'),
+      btnRestart=document.getElementById('btnRestart'),
+      answerBtns=document.getElementById('answerBtns');
+
+function loadQuestion(){
+  clearInterval(timerId);
+  if(idx >= QUESTIONS.length){
+    finishGame();
+    return;
+  }
+
+  const q=QUESTIONS[idx];
+  qEl.textContent = q.text;
+  info.textContent = "";
+  bar.style.transform="scaleX(1)";
+  let start=Date.now();
+
+  timerId=setInterval(()=>{
+    const elapsed=Date.now()-start;
+    const frac=1 - Math.min(1, elapsed/time);
+    bar.style.transform = `scaleX(${frac})`;
+    if(elapsed>=time){
+      clearInterval(timerId);
+      showResult(null);
+    }
+  },50);
+}
+
+function showResult(choice){
+  clearInterval(timerId);
+  const q=QUESTIONS[idx];
+  const correct = q.answer;
+  const ok = (choice === null) ? false : (choice === correct);
+  if(ok) correctCount++;
+  
+  info.textContent = choice===null ? 
+    `⏰ Tiempo agotado. ${q.explain}` : 
+    ok ? `✅ Correcto — ${q.explain}` : `❌ Incorrecto — ${q.explain}`;
+  
+  // ⏳ Ahora la respuesta se muestra durante 3.5 segundos
+  setTimeout(()=>{
+    idx++;
+    loadQuestion();
+  }, 3500);
+}
+
+function finishGame(){
+  qEl.textContent = "¡Finalizado! 🎉 Lo lograste";
+  info.textContent = `Tuviste ${correctCount} aciertos de ${QUESTIONS.length}.`;
+  bar.style.transform="scaleX(0)";
+  answerBtns.style.display = "none";
+  btnRestart.style.display = "inline-block";
+}
+
+btnTrue.onclick = ()=> showResult(true);
+btnFalse.onclick = ()=> showResult(false);
+
+btnRestart.onclick = ()=>{
+  idx=0;
+  correctCount=0;
+  answerBtns.style.display = "flex";
+  btnRestart.style.display = "none";
+  loadQuestion();
+};
+
+loadQuestion();
+</script>
+</body>
+</html>
+
+  
